@@ -4,11 +4,9 @@ library(strucchange)
 
 #data
 Ocean_solar_anomaly<-readRDS("data/Ocean_solar_anomaly.rds")
-# Eliminate seasons
-M.ssn=c("season",12,"season",6)
-Ocean_solar_anomaly<-Ocean_solar_anomaly%>%mutate(anomaly=Resid(Anomaly,M.ssn))
 anomaly_df<-Ocean_solar_anomaly%>%dplyr::select(dt.mnth,anomaly)
 #Set k approx 22:
+library(mgcv)
 gam22.mdl<- gam(data=anomaly_df,anomaly ~ s(dt.mnth, k = 22,  bs = "cc"))
 anomaly_df<-anomaly_df%>%mutate(anoma.filt=predict(gam22.mdl))
 Ocean_solar_anomaly<-Ocean_solar_anomaly%>%
